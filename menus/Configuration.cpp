@@ -63,6 +63,8 @@ void CMenuOptions::_Init( void )
 		PC_VIDEO, UI_Video_Menu, QMF_NOTIFY );
 	AddButton( L( "Hud Settings" ), L( "Move, color and show the HUD and the chat." ),
 		PC_CUSTOMIZE, UI_HudSettings_Menu, QMF_NOTIFY );
+	AddButton( L( "Crosshair" ), L( "Mira classica e avancada, cor, tamanho, espessura e preview." ),
+		PC_ADV_OPT, UI_Crosshair_Menu, QMF_NOTIFY );
 	AddButton( L( "Done" ), L( "Go back to the Main Menu." ),
 		PC_DONE, VoidCb( &CMenuOptions::Hide ), QMF_NOTIFY );
 }

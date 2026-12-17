@@ -70,6 +70,18 @@ public:
 		return keysBind[line][0] != 0;
 	}
 
+	bool IsBindRow( int line ) override
+	{
+		return IsLineUsable( line );
+	}
+
+	const char *BindCommand( int line ) override
+	{
+		return keysBind[line];
+	}
+
+	int BindKeyAt( int line, int slot ) override;
+
 	char name[MAX_KEYS][64+4]; // token + two colorcodes two characters each
 	char keysBind[MAX_KEYS][64];
 	char firstKey[MAX_KEYS][20];
@@ -136,14 +148,16 @@ void CMenuControls::GetKeyBindings( const char *command, int *twoKeys )
 			if( count == 2 ) break;
 		}
 	}
+}
 
-	// swap keys if needed
-	if( twoKeys[0] != -1 && twoKeys[1] != -1 )
-	{
-		int tempKey = twoKeys[1];
-		twoKeys[1] = twoKeys[0];
-		twoKeys[0] = tempKey;
-	}
+int CMenuKeysModel::BindKeyAt( int line, int slot )
+{
+	int keys[2];
+
+	if( !IsLineUsable( line ) || slot < 0 || slot > 1 )
+		return -1;
+	CMenuControls::GetKeyBindings( keysBind[line], keys );
+	return keys[slot];
 }
 
 void CMenuControls::UnbindCommand( const char *command )
@@ -380,9 +394,9 @@ void CMenuControls::_Init( void )
 
 	keysList.SetRect( 360, 230, -20, 465 );
 	keysList.SetModel( &keysListModel );
-	keysList.SetupColumn( 0, L( "GameUI_Action" ), 0.50f );
-	keysList.SetupColumn( 1, L( "GameUI_KeyButton" ), 0.25f );
-	keysList.SetupColumn( 2, L( "GameUI_Alternate" ), 0.25f );
+	keysList.SetupColumn( 0, "Acao", 0.50f );
+	keysList.SetupColumn( 1, "Tecla", 0.25f );
+	keysList.SetupColumn( 2, "Alternativa", 0.25f );
 
 	msgBox1.SetMessage( L( "Press a key or button" ) );
 	msgBox1.Link( this );

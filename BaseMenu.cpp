@@ -696,6 +696,9 @@ void UI_KeyEvent( int key, int down )
 {
 	bool clientActive, menuActive;
 
+	if( MenuImGui_GrabKey( key, down ) )
+		return;
+
 	if( !uiStatic.initialized )
 		return;
 
@@ -703,6 +706,16 @@ void UI_KeyEvent( int key, int down )
 	{
 		g_bCursorDown = !!down;
 		MenuImGui_Button( down );
+	}
+
+	if( MenuImGui_OwnsPointer() && ( key == K_MOUSE1 || key == K_MOUSE2 || key == K_MOUSE3
+		|| key == K_MOUSE4 || key == K_MOUSE5 || key == K_MWHEELUP || key == K_MWHEELDOWN ) )
+	{
+		if( down && key == K_MWHEELUP )
+			MenuImGui_Wheel( 1 );
+		else if( down && key == K_MWHEELDOWN )
+			MenuImGui_Wheel( -1 );
+		return;
 	}
 
 	clientActive = uiStatic.client.IsActive();
@@ -783,6 +796,9 @@ void UI_MouseMove( int x, int y )
 	uiStatic.cursorX = x;
 	uiStatic.cursorY = y;
 	MenuImGui_Mouse( x, y );
+
+	if( MenuImGui_OwnsPointer() )
+		return;
 
 	if( UI_CursorInRect( 1, 1, ScreenWidth - 1, ScreenHeight - 1 ))
 		uiStatic.mouseInRect = true;

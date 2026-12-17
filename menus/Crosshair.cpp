@@ -54,6 +54,7 @@ private:
 	CMenuSpinControl size;
 	CMenuSpinControl color;
 	CMenuCheckBox translucent;
+	CMenuCheckBox dynamic;
 
 	class CMenuCrosshairPreview : public CMenuBaseItem
 	{
@@ -69,6 +70,7 @@ class CMenuXhair : public CMenuItemsHolder
 {
 public:
 	void Save();
+	void WriteColor();
 
 private:
 	void _Init() override;
@@ -184,19 +186,28 @@ void CMenuClassicCrosshair::_Init()
 	static const char *sizelist[] = { L( "GameUI_Auto" ), L( "GameUI_Small" ), L( "GameUI_Medium" ), L( "GameUI_Large" ) };
 	static CStringArrayModel sizes( sizelist, V_ARRAYSIZE( sizelist ) );
 
+	size.SetNameAndStatus( "Tamanho", "auto, small, medium ou large" );
 	size.Setup( &sizes );
 	size.LinkCvar( "cl_crosshair_size", CMenuEditable::CVAR_VALUE );
 	size.SetRect( x, y, 220, 32 );
+	size.onChanged = VoidCb( &CMenuClassicCrosshair::Save );
 	y += 60;
 
+	color.SetNameAndStatus( "Cor", "verde, vermelho, azul, amarelo ou ciano" );
 	color.Setup( &colors );
 	color.LinkCvar( "cl_crosshair_color", CMenuEditable::CVAR_STRING );
 	color.SetRect( x, y, 220, 32 );
+	color.onChanged = VoidCb( &CMenuClassicCrosshair::Save );
 	y += 60;
 
 	translucent.SetNameAndStatus( L( "GameUI_Translucent" ), NULL );
 	translucent.LinkCvar( "cl_crosshair_translucent" );
 	translucent.SetCoord( x, y );
+	y += 60;
+
+	dynamic.SetNameAndStatus( "Dinamica", "Abre quando voce anda ou atira" );
+	dynamic.LinkCvar( "cl_dynamiccrosshair" );
+	dynamic.SetCoord( x, y );
 	y = 0;
 	x = 584;
 
@@ -209,6 +220,7 @@ void CMenuClassicCrosshair::_Init()
 	AddItem( size );
 	AddItem( color );
 	AddItem( translucent );
+	AddItem( dynamic );
 }
 
 void CMenuXhair::_Init()
@@ -218,21 +230,25 @@ void CMenuXhair::_Init()
 	r.SetNameAndStatus( L( "Red" ), NULL );
 	r.Setup( 0, 255, 1 );
 	r.SetCoord( x, y );
+	r.onChanged = VoidCb( &CMenuXhair::WriteColor );
 	y += 60;
 
 	g.SetNameAndStatus( L( "Green" ), NULL );
 	g.Setup( 0, 255, 1 );
 	g.SetCoord( x, y );
+	g.onChanged = VoidCb( &CMenuXhair::WriteColor );
 	y += 60;
 
 	b.SetNameAndStatus( L( "Blue" ), NULL );
 	b.Setup( 0, 255, 1 );
 	b.SetCoord( x, y );
+	b.onChanged = VoidCb( &CMenuXhair::WriteColor );
 	y += 60;
 
 	a.SetNameAndStatus( L( "Alpha" ), NULL );
 	a.Setup( 0, 255, 1 );
 	a.SetCoord( x, y );
+	a.onChanged = VoidCb( &CMenuXhair::WriteColor );
 	y += 60;
 
 	dynamicMove.SetNameAndStatus( L( "Dynamic move" ), NULL );
@@ -618,6 +634,14 @@ void CMenuClassicCrosshair::Reload()
 			break;
 		}
 	}
+}
+
+void CMenuXhair::WriteColor()
+{
+	char colorstr[32];
+
+	snprintf( colorstr, sizeof( colorstr ), "%d %d %d %d", (int)r.GetCurrentValue(), (int)g.GetCurrentValue(), (int)b.GetCurrentValue(), (int)a.GetCurrentValue() );
+	EngFuncs::CvarSetString( "xhair_color", colorstr );
 }
 
 void CMenuXhair::Save()
